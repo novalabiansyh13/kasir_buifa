@@ -116,14 +116,35 @@ class Kasir extends BaseController
             ]);
         }
 
+        $metodeBayar = strtolower(trim((string) ($this->getPost('metode_bayar') ?? 'tunai')));
+        $namaPelanggan = trim((string) ($this->getPost('nama_pelanggan') ?? ''));
+        $noTelepon = trim((string) ($this->getPost('no_telepon') ?? ''));
+        $catatan = trim((string) ($this->getPost('catatan') ?? ''));
+
+        $pembayaranData = [
+            'metode'         => $metodeBayar,
+            'nama_pelanggan' => $namaPelanggan,
+            'no_telepon'     => $noTelepon,
+            'catatan'        => $catatan,
+            'username'       => function_exists('getCurrentUsername') ? getCurrentUsername() : 'system',
+        ];
+
         try {
-            $result = $this->kasirService->simpanTransaksi($items);
+            $result = $this->kasirService->simpanTransaksi($items, $pembayaranData);
+
+            $msg = ($result['metode_bayar'] ?? '') === 'kasbon'
+                ? 'Transaksi berhasil dicatat sebagai kasbon pelanggan ' . esc($result['nama_pelanggan']) . '!'
+                : 'Transaksi kasir berhasil disimpan!';
+
+            if (!empty($result['id_kasbon'])) {
+                $result['id_kasbon_encrypted'] = encrypting($result['id_kasbon']);
+            }
 
             return $this->response->setJSON([
                 'success'   => true,
                 'sukses'    => '1',
-                'msg'       => 'Transaksi kasir berhasil disimpan!',
-                'pesan'     => 'Transaksi kasir berhasil disimpan!',
+                'msg'       => $msg,
+                'pesan'     => $msg,
                 'data'      => $result,
                 'csrfToken' => csrf_hash(),
             ]);

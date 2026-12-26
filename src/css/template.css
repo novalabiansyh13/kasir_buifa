@@ -688,6 +688,13 @@ html:not(.dark) ::-webkit-scrollbar-thumb {
     letter-spacing: -0.01em;
 }
 
+.input-filter {
+    padding-left: 2rem !important;
+    padding-right: 0.75rem !important;
+    font-size: 11px !important;
+    letter-spacing: -0.01em;
+}
+
 .daterangepicker {
     display: none;
     position: absolute;

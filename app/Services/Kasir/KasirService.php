@@ -4,6 +4,7 @@ namespace App\Services\Kasir;
 
 use App\Models\BarangModel;
 use App\Models\DetailTransaksiModel;
+use App\Models\KasbonModel;
 use App\Models\TransaksiModel;
 use DomainException;
 use Exception;
@@ -13,18 +14,29 @@ class KasirService
     protected ?BarangModel $barang = null;
     protected ?TransaksiModel $transaksi = null;
     protected ?DetailTransaksiModel $detail = null;
+    protected ?KasbonModel $kasbon = null;
     protected $db = null;
 
     public function __construct(
         ?BarangModel $barang = null,
         ?TransaksiModel $transaksi = null,
         ?DetailTransaksiModel $detail = null,
-        $db = null
+        $db = null,
+        ?KasbonModel $kasbon = null
     ) {
         $this->barang = $barang;
         $this->transaksi = $transaksi;
         $this->detail = $detail;
         $this->db = $db;
+        $this->kasbon = $kasbon;
+    }
+
+    protected function getKasbonModel(): KasbonModel
+    {
+        if ($this->kasbon === null) {
+            $this->kasbon = new KasbonModel();
+        }
+        return $this->kasbon;
     }
 
     protected function getBarangModel(): BarangModel
@@ -61,20 +73,32 @@ class KasirService
 
     /**
      * Memproses keranjang belanja dan menyimpan data transaksi beserta detailnya.
+     * Mendukung metode bayar tunai maupun kasbon.
      *
      * @param array $items
-     * @return array ['id_transaksi' => int, 'total_bayar' => float, 'total_margin' => float]
+     * @param array $pembayaran
+     * @return array
      * @throws DomainException|Exception
      */
-    public function simpanTransaksi(array $items): array
+    public function simpanTransaksi(array $items, array $pembayaran = []): array
     {
         if (empty($items)) {
             throw new DomainException('Keranjang belanja masih kosong.');
         }
 
+        $metode = strtolower(trim($pembayaran['metode'] ?? 'tunai'));
+        $namaPelanggan = '';
+        if ($metode === 'kasbon') {
+            $namaPelanggan = trim($pembayaran['nama_pelanggan'] ?? '');
+            if (empty($namaPelanggan)) {
+                throw new DomainException('Nama pelanggan kasbon wajib diisi.');
+            }
+        }
+
         $totalBayar = 0;
         $totalMargin = 0;
         $detailRows = [];
+        $itemSummaries = [];
         $barangModel = $this->getBarangModel();
 
         foreach ($items as $item) {
@@ -97,6 +121,7 @@ class KasirService
 
             $totalBayar += $subtotalHarga;
             $totalMargin += $subtotalMargin;
+            $itemSummaries[] = ($barang['nama_barang'] ?? 'Produk') . ' (x' . $jumlah . ')';
 
             $detailRows[] = [
                 'id_barang'         => (int) $barang['id_barang'],
@@ -118,6 +143,7 @@ class KasirService
             $this->getTransaksiModel()->store([
                 'total_bayar'  => $totalBayar,
                 'total_margin' => $totalMargin,
+                'metode_bayar' => $metode === 'kasbon' ? 'kasbon' : 'tunai',
             ]);
 
             $idTransaksi = (int) $db->insertID();
@@ -128,13 +154,44 @@ class KasirService
             unset($row);
 
             $this->getDetailModel()->storeBatch($detailRows);
+
+            $idKasbon = null;
+            if ($metode === 'kasbon') {
+                $username = !empty($pembayaran['username']) ? $pembayaran['username'] : (function_exists('getCurrentUsername') ? getCurrentUsername() : 'system');
+                $catatanKasbon = !empty($pembayaran['catatan']) ? trim($pembayaran['catatan']) : ('Belanja POS: ' . implode(', ', $itemSummaries));
+                $now = date('Y-m-d H:i:s');
+
+                $idKasbon = (int) $this->getKasbonModel()->store([
+                    'nama_pelanggan' => $namaPelanggan,
+                    'no_telepon'     => !empty($pembayaran['no_telepon']) ? trim($pembayaran['no_telepon']) : null,
+                    'tanggal_kasbon' => $now,
+                    'total_kasbon'   => $totalBayar,
+                    'total_terbayar' => 0.0,
+                    'sisa_kasbon'    => $totalBayar,
+                    'status'         => 'belum_lunas',
+                    'catatan'        => $catatanKasbon,
+                    'id_transaksi'   => $idTransaksi,
+                    'createddate'    => $now,
+                    'createdby'      => $username,
+                    'updateddate'    => $now,
+                    'updatedby'      => $username,
+                ]);
+            }
+
             $db->transCommit();
 
-            return [
+            $output = [
                 'id_transaksi' => $idTransaksi,
                 'total_bayar'  => $totalBayar,
                 'total_margin' => $totalMargin,
+                'metode_bayar' => $metode === 'kasbon' ? 'kasbon' : 'tunai',
             ];
+            if ($metode === 'kasbon') {
+                $output['id_kasbon'] = $idKasbon;
+                $output['nama_pelanggan'] = $namaPelanggan;
+            }
+
+            return $output;
         } catch (Exception $e) {
             $db->transRollback();
             throw $e;

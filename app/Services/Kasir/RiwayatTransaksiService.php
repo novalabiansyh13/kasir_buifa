@@ -83,6 +83,10 @@ class RiwayatTransaksiService
             return null;
         }
 
+        $transaksi['tanggal_formatted'] = !empty($transaksi['tanggal_transaksi'])
+            ? date('d/m/Y H:i', strtotime($transaksi['tanggal_transaksi']))
+            : '-';
+
         $items = $this->getDb()->table('detail_transaksi dt')
             ->select('dt.*, b.nama_barang')
             ->join('barang b', 'b.id_barang = dt.id_barang', 'left')

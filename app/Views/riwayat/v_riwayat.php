@@ -101,6 +101,7 @@
                         <th class="py-3 px-3 text-start">Detail Barang</th>
                         <th class="py-3 px-3 text-center w-32">Total Bayar</th>
                         <th class="py-3 px-3 text-center w-28">Margin</th>
+                        <th class="py-3 px-3 text-center w-20">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-900 dark:text-slate-100"></tbody>
@@ -109,9 +110,87 @@
                         <td colspan="4" class="py-3 px-3 text-start text-slate-700 dark:text-slate-300"><i class="bi bi-calculator me-1"></i>TOTAL:</td>
                         <td class="py-3 px-3 text-center text-sky-600 dark:text-cyan-400 font-bold text-sm font-mono" id="footerPenjualan">Rp 0</td>
                         <td class="py-3 px-3 text-center text-amber-600 dark:text-amber-400 font-bold text-sm font-mono" id="footerMargin">Rp 0</td>
+                        <td class="py-3 px-3"></td>
                     </tr>
                 </tfoot>
             </table>
+        </div>
+    </div>
+</div>
+
+<?= $this->include('kasbon/_modal_detail') ?>
+
+<!-- Modal Detail Transaksi (Tunai / Non-Kasbon) -->
+<div id="modalDetailTransaksi" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="modalDetailTransaksiTitle">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
+        <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700/60 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50 shrink-0">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-xs text-base shrink-0">
+                    <i class="bi bi-receipt-cutoff"></i>
+                </div>
+                <div>
+                    <h3 id="modalDetailTransaksiTitle" class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Detail Transaksi</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono" id="detail_trx_header_sub">-</p>
+                </div>
+            </div>
+            <button type="button" onclick="tutupModal('modalDetailTransaksi')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer" aria-label="Tutup modal">
+                <i class="bi bi-x-lg text-sm"></i>
+            </button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 custom-scrollbar">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-xs">
+                <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-bold">TOTAL BAYAR:</span>
+                    <strong class="font-mono text-sm text-sky-600 dark:text-cyan-400 font-bold" id="detail_trx_total">Rp 0</strong>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-bold">TOTAL MARGIN / LABA:</span>
+                    <strong class="font-mono text-sm text-amber-600 dark:text-amber-400 font-bold" id="detail_trx_margin">Rp 0</strong>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-bold">METODE BAYAR:</span>
+                    <span id="detail_trx_metode">-</span>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-bold">TOTAL ITEM:</span>
+                    <strong class="font-mono text-sm text-slate-800 dark:text-slate-100 font-bold" id="detail_trx_qty">0 item</strong>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <i class="bi bi-cart-check text-sky-600"></i> Rincian Barang Belanjaan
+                </h4>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 font-bold">
+                            <tr>
+                                <th class="p-2.5 text-center w-10">No</th>
+                                <th class="p-2.5">Nama Produk</th>
+                                <th class="p-2.5 text-center w-14">Qty</th>
+                                <th class="p-2.5 text-right w-28">Harga Satuan</th>
+                                <th class="p-2.5 text-right w-28">Subtotal</th>
+                                <th class="p-2.5 text-right w-28">Margin / Laba</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail_trx_list_items" class="divide-y divide-slate-100 dark:divide-slate-700/60 font-medium"></tbody>
+                        <tfoot id="detail_trx_tfoot" class="bg-slate-50 dark:bg-slate-900 font-bold border-t border-slate-200 dark:border-slate-700 hidden">
+                            <tr>
+                                <td colspan="2" class="p-2.5 text-slate-700 dark:text-slate-300">Total</td>
+                                <td class="p-2.5 text-center font-mono text-slate-800 dark:text-slate-200" id="detail_trx_foot_qty">0</td>
+                                <td class="p-2.5"></td>
+                                <td class="p-2.5 text-right font-mono text-sky-600 dark:text-cyan-400" id="detail_trx_foot_subtotal">Rp 0</td>
+                                <td class="p-2.5 text-right font-mono text-amber-600 dark:text-amber-400" id="detail_trx_foot_margin">Rp 0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-3 sm:p-4 border-t border-slate-100 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-900/50 flex justify-end shrink-0">
+            <button type="button" onclick="tutupModal('modalDetailTransaksi')" class="btn btn-soft-secondary btn-sm text-xs cursor-pointer">Tutup</button>
         </div>
     </div>
 </div>
@@ -208,7 +287,8 @@ $(document).ready(function() {
             { data: 2, className: 'text-center' },
             { data: 3, className: 'text-start' },
             { data: 4, className: 'text-center font-mono' },
-            { data: 5, className: 'text-center font-mono' }
+            { data: 5, className: 'text-center font-mono' },
+            { data: 6, className: 'text-center', orderable: false }
         ]
     });
 
@@ -222,5 +302,101 @@ $(document).ready(function() {
             tbl_riwayat.ajax.reload();
         }
     });
+
+    var modalTrxEl = document.getElementById('modalDetailTransaksi');
+    if (modalTrxEl) {
+        modalTrxEl.addEventListener('click', function(e) {
+            if (e.target === modalTrxEl) {
+                tutupModal('modalDetailTransaksi');
+            }
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modalTrxEl && !modalTrxEl.classList.contains('hidden')) {
+            tutupModal('modalDetailTransaksi');
+        }
+    });
 });
+
+function bukaDetailTransaksi(encId) {
+    var listItems = $('#detail_trx_list_items');
+    var tfoot = $('#detail_trx_tfoot');
+
+    $('#detail_trx_header_sub').text('Memuat...');
+    $('#detail_trx_total').text('Rp 0');
+    $('#detail_trx_margin').text('Rp 0');
+    $('#detail_trx_metode').html('-');
+    $('#detail_trx_qty').text('0 item');
+    tfoot.addClass('hidden');
+    listItems.html("<tr><td colspan='6' class='p-4 text-center text-slate-400'><i class='bi bi-arrow-repeat animate-spin text-base'></i> Memuat data transaksi...</td></tr>");
+
+    bukaModal('modalDetailTransaksi');
+
+    var payload = {};
+    payload["<?= csrf_token() ?>"] = decrypter($("#csrf_token").val());
+
+    $.ajax({
+        url: '<?= getURL('riwayat/detail/') ?>' + encodeURIComponent(encId),
+        type: 'POST',
+        data: payload,
+        dataType: 'json',
+        success: function(res) {
+            if (res.csrfToken) {
+                $("#csrf_token").val(encrypter(res.csrfToken));
+            }
+            if (res.success && res.transaksi) {
+                var t = res.transaksi;
+                var items = res.items || [];
+                var isKasbon = (t.metode_bayar || 'tunai') === 'kasbon';
+
+                $('#detail_trx_header_sub').text((t.tanggal_formatted || t.tanggal_transaksi || '-') + ' | Nota #' + (t.id_transaksi || '-'));
+                $('#detail_trx_total').text(formatRupiah(t.total_bayar));
+                $('#detail_trx_margin').text(formatRupiah(t.total_margin));
+
+                if (isKasbon) {
+                    $('#detail_trx_metode').html("<span class='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'><i class='bi bi-journal-bookmark-fill text-[10px]'></i> Kasbon</span>");
+                } else {
+                    $('#detail_trx_metode').html("<span class='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'><i class='bi bi-cash-coin text-[10px]'></i> Tunai</span>");
+                }
+
+                listItems.empty();
+                if (items.length > 0) {
+                    var totalQty = 0;
+                    items.forEach(function(item, idx) {
+                        var qty = parseInt(item.jumlah, 10) || 0;
+                        var hargaSatuan = parseFloat(item.harga_jual_satuan) || 0;
+                        var subtotal = parseFloat(item.subtotal_harga) || 0;
+                        var subtotalMargin = parseFloat(item.subtotal_margin) || 0;
+                        totalQty += qty;
+
+                        var rowHtml = `
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
+                                <td class="p-2.5 text-center text-slate-400 font-mono">${idx + 1}</td>
+                                <td class="p-2.5 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(item.nama_barang || 'Produk')}</td>
+                                <td class="p-2.5 text-center font-mono font-bold text-slate-700 dark:text-slate-300">${qty}</td>
+                                <td class="p-2.5 text-right font-mono text-slate-600 dark:text-slate-400">${formatRupiah(hargaSatuan)}</td>
+                                <td class="p-2.5 text-right font-mono font-bold text-sky-600 dark:text-cyan-400">${formatRupiah(subtotal)}</td>
+                                <td class="p-2.5 text-right font-mono font-bold text-amber-600 dark:text-amber-400">${formatRupiah(subtotalMargin)}</td>
+                            </tr>
+                        `;
+                        listItems.append(rowHtml);
+                    });
+                    $('#detail_trx_qty').text(items.length + ' item (' + totalQty + ' qty)');
+                    $('#detail_trx_foot_qty').text(totalQty);
+                    $('#detail_trx_foot_subtotal').text(formatRupiah(t.total_bayar));
+                    $('#detail_trx_foot_margin').text(formatRupiah(t.total_margin));
+                    tfoot.removeClass('hidden');
+                } else {
+                    $('#detail_trx_qty').text('0 item');
+                    listItems.html("<tr><td colspan='6' class='p-4 text-center text-slate-400 text-xs'>Tidak ada rincian barang pada transaksi ini.</td></tr>");
+                }
+            } else {
+                listItems.html("<tr><td colspan='6' class='p-4 text-center text-rose-500 text-xs'><i class='bi bi-exclamation-circle me-1'></i>" + escapeHtml(res.msg || 'Gagal memuat detail transaksi.') + "</td></tr>");
+            }
+        },
+        error: function(xhr, status, err) {
+            listItems.html("<tr><td colspan='6' class='p-4 text-center text-rose-500 text-xs'><i class='bi bi-exclamation-circle me-1'></i>Terjadi kesalahan koneksi server: " + escapeHtml(err || status) + "</td></tr>");
+        }
+    });
+}
 </script>

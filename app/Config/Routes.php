@@ -99,6 +99,17 @@ $routes->group('riwayat', function ($routes) {
     $routes->add('detail/(:any)', 'kasir\Riwayat::detail/$1', $this->akses);
 });
 
+// buku kasbon / piutang pelanggan
+$routes->group('kasbon', function ($routes) {
+    $routes->add('', 'Kasbon\Kasbon::index', $this->akses);
+    $routes->add('table', 'Kasbon\Kasbon::datatable', $this->akses);
+    $routes->add('detail', 'Kasbon\Kasbon::detail', $this->akses);
+    $routes->add('detail/(:any)', 'Kasbon\Kasbon::detail/$1', $this->akses);
+    $routes->add('bayar', 'Kasbon\Kasbon::bayar', $this->akses);
+    $routes->add('simpan', 'Kasbon\Kasbon::simpanManual', $this->akses);
+    $routes->add('hapus', 'Kasbon\Kasbon::hapus', $this->akses);
+});
+
 // dashboard omzet
 $routes->group('omzetboard', function ($routes) {
     $routes->add('', 'Dashboard\OmzetTahun::index', $this->akses);

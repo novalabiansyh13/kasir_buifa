@@ -79,4 +79,51 @@ final class RiwayatTransaksiServiceTest extends CIUnitTestCase
 
         $this->assertNull($result);
     }
+
+    public function testGetDetailTransaksiReturnsHeaderWithFormattedDateAndItems(): void
+    {
+        $mockModel = $this->createMock(TransaksiModel::class);
+        $mockModel->method('getOne')->with(12)->willReturn([
+            'id_transaksi'      => 12,
+            'tanggal_transaksi' => '2026-12-26 14:30:00',
+            'total_bayar'       => '25000.00',
+            'total_margin'      => '5000.00',
+            'metode_bayar'      => 'tunai',
+        ]);
+
+        $expectedItems = [
+            [
+                'id_detail'         => 1,
+                'id_transaksi'      => 12,
+                'id_barang'         => 3,
+                'nama_barang'       => 'Minyak Goreng 1L',
+                'jumlah'            => 1,
+                'harga_jual_satuan' => '25000.00',
+                'margin_satuan'     => '5000.00',
+                'subtotal_harga'    => '25000.00',
+                'subtotal_margin'   => '5000.00',
+            ],
+        ];
+
+        $mockResult = $this->createMock(\CodeIgniter\Database\ResultInterface::class);
+        $mockResult->method('getResultArray')->willReturn($expectedItems);
+
+        $mockBuilder = $this->createMock(\CodeIgniter\Database\BaseBuilder::class);
+        $mockBuilder->method('select')->willReturnSelf();
+        $mockBuilder->method('join')->willReturnSelf();
+        $mockBuilder->method('where')->willReturnSelf();
+        $mockBuilder->method('get')->willReturn($mockResult);
+
+        $mockDb = $this->createMock(\CodeIgniter\Database\BaseConnection::class);
+        $mockDb->method('table')->with('detail_transaksi dt')->willReturn($mockBuilder);
+
+        $service = new RiwayatTransaksiService($mockModel, $mockDb);
+        $result = $service->getDetailTransaksi(12);
+
+        $this->assertIsArray($result);
+        $this->assertSame('26/12/2026 14:30', $result['transaksi']['tanggal_formatted']);
+        $this->assertCount(1, $result['items']);
+        $this->assertSame('Minyak Goreng 1L', $result['items'][0]['nama_barang']);
+        $this->assertSame('5000.00', $result['items'][0]['subtotal_margin']);
+    }
 }

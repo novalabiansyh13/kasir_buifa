@@ -80,8 +80,9 @@ The codebase is migrating toward a strict three-tier architecture: Controller ->
 | Master | `app/Services/Master/MenuService.php` | Completed | Menu hierarchy, sequence reordering, role access assignment |
 | Master | `app/Services/Master/UserService.php` | Completed | User CRUD, role association, password hashing, avatar handling |
 | Master | `app/Services/Master/UsergroupService.php` | Completed | Role CRUD, menu permission tree assignment |
-| Kasir | `app/Services/Kasir/KasirService.php` | Completed | Validate cart items, calculate subtotals and margins, persist transaction header and detail batch, serve paginated product catalog for POS cards |
+| Kasir | `app/Services/Kasir/KasirService.php` | Completed | Validate cart items, calculate subtotals and margins, persist transaction header and detail batch, support tunai vs kasbon payment methods, serve paginated product catalog for POS cards |
 | Kasir | `app/Services/Kasir/RiwayatTransaksiService.php` | Completed | Date range sanitization, transaction summary metrics, top products aggregation |
+| Kasbon | `app/Services/Kasbon/KasbonService.php` | Completed | Customer debt ledger, instant full settlements, partial installments, balance mutation history, summary metrics |
 | Dashboard | `app/Services/Dashboard/OmzetService.php` | Completed | Annual turnover calculation, monthly chart generation, category sales rankings |
 
 ## 4. Project structure
@@ -104,6 +105,8 @@ kasir-bu-ifa/
 │   │   ├── Dashboard/
 │   │   │   └── OmzetTahun.php                         # Annual omzet dashboard and AJAX data source
 │   │   ├── Home.php                                   # Default fallback controller
+│   │   ├── Kasbon/
+│   │   │   └── Kasbon.php                             # Customer debt ledger, settlements, installments, manual kasbon
 │   │   ├── Kasir/
 │   │   │   ├── Kasir.php                              # POS terminal view and transaction saving
 │   │   │   └── Riwayat.php                            # Transaction history table and modal detail
@@ -115,7 +118,10 @@ kasir-bu-ifa/
 │   │       └── Usergroup.php                          # Role management and permission matrix
 │   ├── Database/
 │   │   └── Migrations/
-│   │       └── 2024-01-01-000001_CreateKasirTables.php# PostgreSQL DDL for barang, transaksi, detail_transaksi
+│   │       ├── 2024-01-01-000001_CreateKasirTables.php# PostgreSQL DDL for barang, transaksi, detail_transaksi
+│   │       ├── 2026-10-04-000001_AddFotoDanSatuanToBarang.php # Added foto and satuan columns to barang
+│   │       ├── 2026-10-04-000002_CreateKasbonTables.php # Tables kasbon, kasbon_pembayaran, and transaksi.metode_bayar
+│   │       └── 2026-10-04-000003_AddKasbonMenu.php    # Seeded Buku Kasbon menu entry and access permissions
 │   ├── Filters/
 │   │   ├── CheckAccess.php                            # Session check filter; redirects unauthenticated visitors
 │   │   ├── IsLogin.php                                # Duplicate alias for CheckAccess
@@ -130,6 +136,8 @@ kasir-bu-ifa/
 │   │   ├── DashboardModel.php                         # Aggregates annual turnover, monthly trends, category ranking
 │   │   ├── DetailTransaksiModel.php                   # detail_transaksi table batch insertion
 │   │   ├── Globalmodel.php                            # Referential constraint checks across multiple tables
+│   │   ├── KasbonModel.php                            # kasbon table query builder, summary metrics, and CRUD
+│   │   ├── KasbonPembayaranModel.php                  # kasbon_pembayaran table history queries and insertion
 │   │   ├── Msmenu.php                                 # msmenu hierarchy tree, active flags, sequence updates
 │   │   ├── Msrole.php                                 # msrole table queries and role-menu permission map
 │   │   ├── Msuser.php                                 # msuser table access, credentials, role joins
@@ -140,8 +148,10 @@ kasir-bu-ifa/
 │   │   │   └── ProfileService.php                     # Profile updates, password hashing, avatar storage
 │   │   ├── Dashboard/
 │   │   │   └── OmzetService.php                       # Annual turnover calculation, monthly chart, category rankings
+│   │   ├── Kasbon/
+│   │   │   └── KasbonService.php                      # Customer debts, full settlements, installments, validations
 │   │   ├── Kasir/
-│   │   │   ├── KasirService.php                       # Cart validation, total/margin calculation, transaction persistence
+│   │   │   ├── KasirService.php                       # Cart validation, total/margin calculation, POS kasbon persistence
 │   │   │   └── RiwayatTransaksiService.php            # Transaction summary calculations, detail queries, date filtering
 │   │   └── Master/
 │   │       ├── BarangService.php                      # Product CRUD, margin calculation, transaction dependency validation
@@ -154,8 +164,10 @@ kasir-bu-ifa/
 │       │   └── v_login.php                            # Authentication view
 │       ├── dashboard/
 │       │   └── v_omzettahun.php                       # Annual turnover dashboard view with Chart.js
+│       ├── kasbon/
+│       │   └── v_kasbon.php                           # Customer debt ledger, metrics, segmented status filter, POS item details
 │       ├── kasir/
-│       │   └── v_kasir.php                            # Interactive POS cash register interface
+│       │   └── v_kasir.php                            # Interactive POS cash register interface with Kasbon toggle
 │       ├── master/
 │       │   ├── barang/                                # Product catalog views and modal templates
 │       │   ├── category/                              # Category views and modal templates
@@ -192,7 +204,8 @@ kasir-bu-ifa/
         ├── BarangServiceTest.php                      # Unit tests for product CRUD, margins, and dependencies
         ├── CategoryServiceTest.php                    # Unit tests for category CRUD and dependencies
         ├── HealthTest.php                             # Baseline CI4 framework health check
-        ├── KasirServiceTest.php                       # Unit tests for POS shopping cart and transactions
+        ├── KasbonServiceTest.php                      # Unit tests for customer debts, settlements, and installments
+        ├── KasirServiceTest.php                       # Unit tests for POS shopping cart, tunai vs kasbon payment methods
         ├── MenuServiceTest.php                        # Unit tests for menu CRUD, sequence, and sorting
         ├── MsuserTest.php                             # Unit assertions for user model
         ├── OmzetServiceTest.php                       # Unit tests for dashboard turnover and rankings
@@ -224,9 +237,13 @@ Database name: `kasir_toko` on PostgreSQL.
 - **`barang`**: Product catalog items.
   - Columns: `id_barang` (SERIAL, PK), `nama_barang` (VARCHAR 100), `categoryid` (INT, FK to `mscategory.categoryid`), `harga_beli` (NUMERIC 12,2), `harga_jual` (NUMERIC 12,2), `margin` (NUMERIC 12,2, computed as `harga_jual - harga_beli`), `foto` (VARCHAR 255, nullable WebP filename), `satuan` (VARCHAR 20, default `'pcs'`), `createddate` (TIMESTAMP), `createdby` (VARCHAR), `updateddate` (TIMESTAMP), `updatedby` (VARCHAR).
 - **`transaksi`**: Sales transaction header records.
-  - Columns: `id_transaksi` (SERIAL, PK), `tanggal_transaksi` (TIMESTAMP DEFAULT CURRENT_TIMESTAMP), `total_bayar` (NUMERIC 12,2), `total_margin` (NUMERIC 12,2).
+  - Columns: `id_transaksi` (SERIAL, PK), `tanggal_transaksi` (TIMESTAMP DEFAULT CURRENT_TIMESTAMP), `total_bayar` (NUMERIC 12,2), `total_margin` (NUMERIC 12,2), `metode_bayar` (VARCHAR 20, default `'tunai'`).
 - **`detail_transaksi`**: Individual line items for sales transactions.
   - Columns: `id_detail` (SERIAL, PK), `id_transaksi` (INT, FK to `transaksi.id_transaksi` ON DELETE CASCADE), `id_barang` (INT, FK to `barang.id_barang`), `jumlah` (INT, CHECK `jumlah > 0`), `harga_jual_satuan` (NUMERIC 12,2), `margin_satuan` (NUMERIC 12,2), `subtotal_harga` (NUMERIC 12,2), `subtotal_margin` (NUMERIC 12,2).
+- **`kasbon`**: Customer debt and credit ledger records.
+  - Columns: `id_kasbon` (SERIAL, PK), `nama_pelanggan` (VARCHAR 100), `no_telepon` (VARCHAR 20, nullable), `tanggal_kasbon` (TIMESTAMP), `total_kasbon` (NUMERIC 12,2), `total_terbayar` (NUMERIC 12,2, default 0), `sisa_kasbon` (NUMERIC 12,2), `status` (VARCHAR 20, `'belum_lunas'` or `'lunas'`), `catatan` (TEXT, nullable), `id_transaksi` (INT, FK to `transaksi.id_transaksi` ON DELETE SET NULL), `createddate` (TIMESTAMP), `createdby` (VARCHAR), `updateddate` (TIMESTAMP), `updatedby` (VARCHAR).
+- **`kasbon_pembayaran`**: Payment and installment audit trail for customer debts.
+  - Columns: `id_pembayaran` (SERIAL, PK), `id_kasbon` (INT, FK to `kasbon.id_kasbon` ON DELETE CASCADE), `tanggal_bayar` (TIMESTAMP), `nominal_bayar` (NUMERIC 12,2), `catatan` (VARCHAR 255, nullable), `createddate` (TIMESTAMP), `createdby` (VARCHAR).
 
 ## 6. Route map
 
@@ -304,6 +321,14 @@ All route definitions reside in `app/Config/Routes.php`.
 - `GET /riwayat` : Transaction history index page with date filtering (`kasir\Riwayat::index`).
 - `POST /riwayat/table` : Server-side Datatables listing with date bounds (`kasir\Riwayat::datatable`).
 - `GET|POST /riwayat/detail/(:any)` : Modal view for transaction line items by encrypted ID (`kasir\Riwayat::detail/$1`).
+
+### Buku Kasbon routes (filter: `checkAccess`)
+- `GET /kasbon` : Customer debt ledger index page with metrics and filter tabs (`Kasbon\Kasbon::index`).
+- `POST /kasbon/table` : Server-side Datatables listing with status filter (`Kasbon\Kasbon::datatable`).
+- `POST /kasbon/detail` or `GET|POST /kasbon/detail/(:any)` : Detail and payment installments history by encrypted ID (`Kasbon\Kasbon::detail`).
+- `POST /kasbon/bayar` : Processes debt payments (instant full settlement or partial installments) (`Kasbon\Kasbon::bayar`).
+- `POST /kasbon/simpan` : Creates manual debt record without POS checkout (`Kasbon\Kasbon::simpanManual`).
+- `POST /kasbon/hapus` : Deletes debt record and cascades to payment history (`Kasbon\Kasbon::hapus`).
 
 ### Dashboard Omzet routes (filter: `checkAccess`)
 - `GET /omzetboard` : Annual turnover dashboard with chart and rankings (`Dashboard\OmzetTahun::index`).

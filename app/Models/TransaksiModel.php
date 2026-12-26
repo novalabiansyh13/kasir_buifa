@@ -23,6 +23,7 @@ class TransaksiModel extends Model
             'a.detail_barang',
             'a.total_bayar',
             'a.total_margin',
+            null,
         ];
     }
 
@@ -31,12 +32,13 @@ class TransaksiModel extends Model
         $startDate = !empty($startDate) ? $startDate : date('Y-m-d');
         $endDate = !empty($endDate) ? $endDate : date('Y-m-d');
         $sub = $this->db->table('transaksi t')
-            ->select("t.id_transaksi, TO_CHAR(t.tanggal_transaksi, 'DD/MM/YYYY') as tanggal, TO_CHAR(t.tanggal_transaksi, 'HH24:MI') as jam, t.total_bayar, t.total_margin, COALESCE(STRING_AGG(b.nama_barang || ' x' || dt.jumlah, ', '), '-') as detail_barang")
+            ->select("t.id_transaksi, TO_CHAR(t.tanggal_transaksi, 'DD/MM/YYYY') as tanggal, TO_CHAR(t.tanggal_transaksi, 'HH24:MI') as jam, t.total_bayar, t.total_margin, COALESCE(t.metode_bayar, 'tunai') as metode_bayar, MAX(k.id_kasbon) as id_kasbon, COALESCE(STRING_AGG(b.nama_barang || ' x' || dt.jumlah, ', '), '-') as detail_barang")
             ->join('detail_transaksi dt', 'dt.id_transaksi = t.id_transaksi', 'left')
             ->join('barang b', 'b.id_barang = dt.id_barang', 'left')
+            ->join('kasbon k', 'k.id_transaksi = t.id_transaksi', 'left')
             ->where("DATE(t.tanggal_transaksi) >=", $startDate)
             ->where("DATE(t.tanggal_transaksi) <=", $endDate)
-            ->groupBy('t.id_transaksi, t.tanggal_transaksi, t.total_bayar, t.total_margin')
+            ->groupBy('t.id_transaksi, t.tanggal_transaksi, t.total_bayar, t.total_margin, t.metode_bayar')
             ->orderBy('t.tanggal_transaksi', 'DESC');
 
         return $this->db->table('(' . $sub->getCompiledSelect() . ') as a');

@@ -157,7 +157,20 @@
                             <span class="text-2xl sm:text-3xl font-extrabold font-mono text-sky-600 dark:text-cyan-400 tabular-nums" id="cartTotal">Rp 0</span>
                         </div>
 
-                        <div class="space-y-2.5">
+                        <!-- Switch Metode Pembayaran: Tunai vs Kasbon -->
+                        <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl gap-1 border border-slate-200 dark:border-slate-700">
+                            <button type="button" id="btnMetodeTunai" onclick="switchMetodeBayar('tunai')" 
+                                class="py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-sky-600 dark:text-cyan-400 shadow-2xs">
+                                <i class="bi bi-cash-stack"></i> Tunai
+                            </button>
+                            <button type="button" id="btnMetodeKasbon" onclick="switchMetodeBayar('kasbon')" 
+                                class="py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+                                <i class="bi bi-journal-bookmark-fill text-amber-500"></i> Kasbon / Hutang
+                            </button>
+                        </div>
+
+                        <!-- Panel Tunai -->
+                        <div id="sectionTunai" class="space-y-2.5">
                             <div>
                                 <label for="inputBayar" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">Uang Diterima (Tunai)</label>
                                 <div class="flex items-center h-[36px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500 transition-all">
@@ -182,9 +195,38 @@
                             </div>
                         </div>
 
+                        <!-- Panel Kasbon -->
+                        <div id="sectionKasbon" class="space-y-2.5 hidden">
+                            <div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                                <i class="bi bi-info-circle-fill text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"></i>
+                                <div>
+                                    Total belanja <strong class="font-mono font-bold" id="infoKasbonTotal">Rp 0</strong> akan dicatat sebagai kasbon / piutang pelanggan.
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="inputKasbonNama" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">Nama Pelanggan <span class="text-rose-500">*</span></label>
+                                <input type="text" id="inputKasbonNama" class="form-control font-medium" placeholder="Contoh: Bu Siti / Mas Joko">
+                            </div>
+
+                            <div>
+                                <label for="inputKasbonTelepon" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">No. Telepon / WhatsApp <span class="text-[10px] font-normal text-slate-400">(Opsional)</span></label>
+                                <input type="tel" id="inputKasbonTelepon" class="form-control font-mono" placeholder="Contoh: 08123456789">
+                            </div>
+
+                            <div>
+                                <label for="inputKasbonCatatan" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">Catatan Tambahan <span class="text-[10px] font-normal text-slate-400">(Opsional)</span></label>
+                                <input type="text" id="inputKasbonCatatan" class="form-control" placeholder="Contoh: Janji bayar hari Jumat">
+                            </div>
+                        </div>
+
                         <!-- Form Submit Transaksi -->
                         <form id="formTransaksi" class="pt-1.5">
                             <input type="hidden" name="items" id="hiddenItems">
+                            <input type="hidden" name="metode_bayar" id="hiddenMetodeBayar" value="tunai">
+                            <input type="hidden" name="nama_pelanggan" id="hiddenKasbonNama">
+                            <input type="hidden" name="no_telepon" id="hiddenKasbonTelepon">
+                            <input type="hidden" name="catatan" id="hiddenKasbonCatatan">
                             <input type="hidden" id="csrf_token_form" name="<?= csrf_token() ?>">
                             <button type="submit" id="btnSimpan" class="btn btn-primary w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md opacity-50 cursor-not-allowed transition-all focus-visible:ring-2 focus-visible:ring-sky-500" disabled>
                                 <i class="bi bi-wallet2 text-base"></i> Selesaikan &amp; Simpan Transaksi
@@ -203,6 +245,7 @@
 // State Management
 var cart = [];
 var currentTotalBelanja = 0;
+var metodeBayarAktif = 'tunai';
 var catalogData = [];
 var catalogFilter = {
     search: '',
@@ -286,6 +329,55 @@ $(document).ready(function() {
             showError('Keranjang belanja masih kosong.');
             return;
         }
+
+        if (metodeBayarAktif === 'kasbon') {
+            var nama = $.trim($('#inputKasbonNama').val());
+            if (!nama) {
+                showError('Nama pelanggan wajib diisi untuk pencatatan kasbon.');
+                $('#inputKasbonNama').focus();
+                return;
+            }
+            $('#hiddenKasbonNama').val(nama);
+            $('#hiddenKasbonTelepon').val($.trim($('#inputKasbonTelepon').val()));
+            $('#hiddenKasbonCatatan').val($.trim($('#inputKasbonCatatan').val()));
+
+            Swal.fire({
+                title: 'Catat Kasbon Pelanggan?',
+                html: `
+                    <div class="text-left text-xs p-1 space-y-1.5">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 dark:text-slate-400">Nama Pelanggan:</span>
+                            <strong class="text-slate-800 dark:text-slate-100">${escapeHtml(nama)}</strong>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 dark:text-slate-400">Total Piutang:</span>
+                            <strong class="font-mono text-amber-600 dark:text-amber-400 font-bold">${formatRupiahJS(currentTotalBelanja)}</strong>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-700">
+                            Transaksi akan dicatat ke <strong>Buku Kasbon</strong> dengan status <em>Belum Lunas</em>.
+                        </p>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d97706',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: '<i class="bi bi-journal-check"></i> Ya, Catat Kasbon',
+                cancelButtonText: 'Batal',
+                customClass: {
+                    popup: 'hyperui-swal',
+                    title: 'hyperui-swal-title',
+                    htmlContainer: 'hyperui-swal-text'
+                }
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    prosesSimpanTransaksi();
+                }
+            });
+            return;
+        }
+
+        // Jalur Tunai
         var bayar = parseFloat($('#inputBayar').val()) || 0;
         if (bayar > 0 && bayar < currentTotalBelanja) {
             showError('Uang yang diterima kurang dari total belanja.');
@@ -654,9 +746,53 @@ function renderCart() {
 
     currentTotalBelanja = total;
     $('#cartTotal').text(formatRupiahJS(total));
+    $('#infoKasbonTotal').text(formatRupiahJS(total));
     $('#hiddenItems').val(JSON.stringify(cart));
     $('#cartCountBadge').text(totalQty + ' Item');
     hitungKembalian();
+}
+
+// Switch Metode Pembayaran (Tunai vs Kasbon)
+function switchMetodeBayar(metode) {
+    metodeBayarAktif = metode;
+    $('#hiddenMetodeBayar').val(metode);
+
+    var btnTunai = $('#btnMetodeTunai');
+    var btnKasbon = $('#btnMetodeKasbon');
+    var secTunai = $('#sectionTunai');
+    var secKasbon = $('#sectionKasbon');
+    var btnSimpan = $('#btnSimpan');
+
+    if (metode === 'kasbon') {
+        btnKasbon.addClass('bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-2xs font-bold')
+            .removeClass('text-slate-500 dark:text-slate-400');
+        btnTunai.removeClass('bg-white dark:bg-slate-900 text-sky-600 dark:text-cyan-400 shadow-2xs font-bold')
+            .addClass('text-slate-500 dark:text-slate-400');
+
+        secTunai.addClass('hidden');
+        secKasbon.removeClass('hidden');
+
+        btnSimpan.removeClass('btn-primary').addClass('btn-warning')
+            .html('<i class="bi bi-journal-check text-base"></i> Catat Sebagai Kasbon Pelanggan');
+        $('#infoKasbonTotal').text(formatRupiahJS(currentTotalBelanja));
+        setTimeout(function() { $('#inputKasbonNama').focus(); }, 100);
+    } else {
+        btnTunai.addClass('bg-white dark:bg-slate-900 text-sky-600 dark:text-cyan-400 shadow-2xs font-bold')
+            .removeClass('text-slate-500 dark:text-slate-400');
+        btnKasbon.removeClass('bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-2xs font-bold')
+            .addClass('text-slate-500 dark:text-slate-400');
+
+        secKasbon.addClass('hidden');
+        secTunai.removeClass('hidden');
+
+        btnSimpan.removeClass('btn-warning').addClass('btn-primary')
+            .html('<i class="bi bi-wallet2 text-base"></i> Selesaikan &amp; Simpan Transaksi');
+    }
+}
+
+// Escape string HTML aman
+function escapeHtml(text) {
+    return $('<div>').text(text || '').html();
 }
 
 // Update Qty Item di Keranjang
@@ -706,6 +842,9 @@ function kosongkanKeranjang() {
         if (res.isConfirmed) {
             cart = [];
             $('#inputBayar').val('');
+            $('#inputKasbonNama').val('');
+            $('#inputKasbonTelepon').val('');
+            $('#inputKasbonCatatan').val('');
             renderCart();
         }
     });
@@ -757,40 +896,79 @@ function prosesSimpanTransaksi() {
             $("#csrf_token_form").val('');
 
             if (response.sukses == 1 || response.success) {
+                var isKasbon = (response.data && response.data.metode_bayar === 'kasbon');
                 var bayar = parseFloat($('#inputBayar').val()) || currentTotalBelanja;
                 var kembali = bayar - currentTotalBelanja;
 
                 cart = [];
                 $('#inputBayar').val('');
+                $('#inputKasbonNama').val('');
+                $('#inputKasbonTelepon').val('');
+                $('#inputKasbonCatatan').val('');
                 renderCart();
 
-                Swal.fire({
-                    title: 'Transaksi Berhasil!',
-                    html: `
-                        <div class="space-y-2 text-left p-2">
-                            <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                                <span>Total Belanja:</span>
-                                <strong class="font-mono text-sky-600 dark:text-cyan-400">${formatRupiahJS(response.data ? response.data.total_bayar : currentTotalBelanja)}</strong>
+                if (isKasbon) {
+                    Swal.fire({
+                        title: 'Kasbon Berhasil Dicatat!',
+                        html: `
+                            <div class="space-y-2 text-left p-2">
+                                <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                                    <span>Nama Pelanggan:</span>
+                                    <strong class="text-slate-900 dark:text-white">${escapeHtml(response.data.nama_pelanggan || '-')}</strong>
+                                </div>
+                                <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                                    <span>Total Kasbon:</span>
+                                    <strong class="font-mono text-amber-600 dark:text-amber-400 font-bold">${formatRupiahJS(response.data.total_bayar || currentTotalBelanja)}</strong>
+                                </div>
+                                <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300 border-t border-slate-200 dark:border-slate-700 pt-1.5 font-bold">
+                                    <span>Status Piutang:</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                                        Belum Lunas
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                                    Data kasbon tersimpan di menu <strong>Buku Kasbon</strong>.
+                                </p>
                             </div>
-                            <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                                <span>Uang Tunai:</span>
-                                <strong class="font-mono">${formatRupiahJS(bayar)}</strong>
+                        `,
+                        icon: 'success',
+                        confirmButtonColor: '#0284c7',
+                        confirmButtonText: 'Selesai &amp; Transaksi Baru',
+                        customClass: {
+                            popup: 'hyperui-swal',
+                            title: 'hyperui-swal-title',
+                            htmlContainer: 'hyperui-swal-text'
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Transaksi Berhasil!',
+                        html: `
+                            <div class="space-y-2 text-left p-2">
+                                <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                                    <span>Total Belanja:</span>
+                                    <strong class="font-mono text-sky-600 dark:text-cyan-400">${formatRupiahJS(response.data ? response.data.total_bayar : currentTotalBelanja)}</strong>
+                                </div>
+                                <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                                    <span>Uang Tunai:</span>
+                                    <strong class="font-mono">${formatRupiahJS(bayar)}</strong>
+                                </div>
+                                <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300 border-t border-slate-200 dark:border-slate-700 pt-1.5 font-bold">
+                                    <span>Kembalian:</span>
+                                    <strong class="font-mono text-emerald-600 dark:text-emerald-400">${formatRupiahJS(kembali >= 0 ? kembali : 0)}</strong>
+                                </div>
                             </div>
-                            <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300 border-t border-slate-200 dark:border-slate-700 pt-1.5 font-bold">
-                                <span>Kembalian:</span>
-                                <strong class="font-mono text-emerald-600 dark:text-emerald-400">${formatRupiahJS(kembali >= 0 ? kembali : 0)}</strong>
-                            </div>
-                        </div>
-                    `,
-                    icon: 'success',
-                    confirmButtonColor: '#0284c7',
-                    confirmButtonText: 'Selesai & Transaksi Baru',
-                    customClass: {
-                        popup: 'hyperui-swal',
-                        title: 'hyperui-swal-title',
-                        htmlContainer: 'hyperui-swal-text'
-                    }
-                });
+                        `,
+                        icon: 'success',
+                        confirmButtonColor: '#0284c7',
+                        confirmButtonText: 'Selesai &amp; Transaksi Baru',
+                        customClass: {
+                            popup: 'hyperui-swal',
+                            title: 'hyperui-swal-title',
+                            htmlContainer: 'hyperui-swal-text'
+                        }
+                    });
+                }
             } else {
                 btn.removeAttr('disabled');
                 showError(response.pesan || response.msg || 'Gagal menyimpan transaksi.');

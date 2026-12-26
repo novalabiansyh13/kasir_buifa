@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\BarangModel;
 use App\Models\DetailTransaksiModel;
+use App\Models\KasbonModel;
 use App\Models\TransaksiModel;
 use App\Services\Kasir\KasirService;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -49,6 +50,7 @@ final class KasirServiceTest extends CIUnitTestCase
             ->with([
                 'total_bayar'  => 7000.0,
                 'total_margin' => 1000.0,
+                'metode_bayar' => 'tunai',
             ]);
 
         $mockDetail = $this->createMock(DetailTransaksiModel::class);
@@ -79,6 +81,79 @@ final class KasirServiceTest extends CIUnitTestCase
         $this->assertSame(42, $res['id_transaksi']);
         $this->assertSame(7000.0, $res['total_bayar']);
         $this->assertSame(1000.0, $res['total_margin']);
+        $this->assertSame('tunai', $res['metode_bayar']);
+    }
+
+    public function testSimpanTransaksiKasbonThrowsExceptionWhenCustomerEmpty(): void
+    {
+        $mockBarang = $this->createMock(BarangModel::class);
+        $service = new KasirService($mockBarang);
+
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('Nama pelanggan kasbon wajib diisi.');
+
+        $service->simpanTransaksi([['id_barang' => 1, 'jumlah' => 1]], [
+            'metode'         => 'kasbon',
+            'nama_pelanggan' => '',
+        ]);
+    }
+
+    public function testSimpanTransaksiDenganKasbonSuccess(): void
+    {
+        $mockBarang = $this->createMock(BarangModel::class);
+        $mockBarang->method('getOne')->with(1)->willReturn([
+            'id_barang'   => 1,
+            'nama_barang' => 'Minyak Goreng 1L',
+            'harga_jual'  => 16000.0,
+            'margin'      => 2000.0,
+        ]);
+
+        $mockTransaksi = $this->createMock(TransaksiModel::class);
+        $mockTransaksi->expects($this->once())
+            ->method('store')
+            ->with([
+                'total_bayar'  => 16000.0,
+                'total_margin' => 2000.0,
+                'metode_bayar' => 'kasbon',
+            ]);
+
+        $mockDetail = $this->createMock(DetailTransaksiModel::class);
+        $mockDetail->expects($this->once())->method('storeBatch');
+
+        $mockKasbon = $this->createMock(KasbonModel::class);
+        $mockKasbon->expects($this->once())
+            ->method('store')
+            ->with($this->callback(function ($data) {
+                return $data['nama_pelanggan'] === 'Pak RT'
+                    && $data['total_kasbon'] === 16000.0
+                    && $data['sisa_kasbon'] === 16000.0
+                    && $data['status'] === 'belum_lunas'
+                    && $data['id_transaksi'] === 99;
+            }))
+            ->willReturn(8);
+
+        $mockDb = $this->getMockBuilder(\stdClass::class)
+            ->addMethods(['transBegin', 'transCommit', 'transRollback', 'insertID'])
+            ->getMock();
+        $mockDb->expects($this->once())->method('transBegin');
+        $mockDb->expects($this->once())->method('transCommit');
+        $mockDb->expects($this->once())->method('insertID')->willReturn(99);
+
+        $service = new KasirService($mockBarang, $mockTransaksi, $mockDetail, $mockDb, $mockKasbon);
+        $res = $service->simpanTransaksi(
+            [['id_barang' => 1, 'jumlah' => 1]],
+            [
+                'metode'         => 'kasbon',
+                'nama_pelanggan' => 'Pak RT',
+                'no_telepon'     => '08571234567',
+                'catatan'        => 'Titip ambil besok',
+            ]
+        );
+
+        $this->assertSame(99, $res['id_transaksi']);
+        $this->assertSame('kasbon', $res['metode_bayar']);
+        $this->assertSame(8, $res['id_kasbon']);
+        $this->assertSame('Pak RT', $res['nama_pelanggan']);
     }
 
     public function testGetProductsCatalogReturnsFormattedRowsAndPagination(): void
