@@ -21,54 +21,54 @@
     </div>
 
     <!-- Metric Summary Cards (Style Identik Dashboard Omzet) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         <!-- Card 1: Omzet (Sky) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-sky-500 rounded-[14px] bg-gradient-to-b from-sky-50/60 via-white to-white dark:from-sky-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL OMZET</span>
-                <span class="w-7 h-7 rounded-lg bg-sky-100/80 dark:bg-sky-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center text-xs border border-sky-200 dark:border-sky-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-sky-500 rounded-[14px] bg-gradient-to-b from-sky-50/60 via-white to-white dark:from-sky-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">TOTAL OMZET</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-100/80 dark:bg-sky-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center text-xs border border-sky-200 dark:border-sky-800 shrink-0">
                     <i class="bi bi-cash-stack"></i>
                 </span>
             </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight my-0.5 truncate" id="summaryPenjualan">Rp 0</div>
+            <div class="text-base sm:text-2xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight my-0.5 truncate" id="summaryPenjualan">Rp 0</div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Total kotor uang masuk</span>
         </div>
 
         <!-- Card 2: Laba/Margin (Amber) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-amber-500 rounded-[14px] bg-gradient-to-b from-amber-50/60 via-white to-white dark:from-amber-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL LABA / MARGIN</span>
-                <span class="w-7 h-7 rounded-lg bg-amber-100/80 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs border border-amber-200 dark:border-amber-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-amber-500 rounded-[14px] bg-gradient-to-b from-amber-50/60 via-white to-white dark:from-amber-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">TOTAL LABA / MARGIN</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-100/80 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs border border-amber-200 dark:border-amber-800 shrink-0">
                     <i class="bi bi-piggy-bank"></i>
                 </span>
             </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 font-mono tracking-tight my-0.5 truncate" id="summaryMargin">Rp 0</div>
+            <div class="text-base sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 font-mono tracking-tight my-0.5 truncate" id="summaryMargin">Rp 0</div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Total keuntungan bersih</span>
         </div>
 
         <!-- Card 3: Transaksi (Emerald) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-emerald-500 rounded-[14px] bg-gradient-to-b from-emerald-50/60 via-white to-white dark:from-emerald-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL TRANSAKSI</span>
-                <span class="w-7 h-7 rounded-lg bg-emerald-100/80 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs border border-emerald-200 dark:border-emerald-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-emerald-500 rounded-[14px] bg-gradient-to-b from-emerald-50/60 via-white to-white dark:from-emerald-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">TOTAL TRANSAKSI</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-100/80 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs border border-emerald-200 dark:border-emerald-800 shrink-0">
                     <i class="bi bi-receipt"></i>
                 </span>
             </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono tracking-tight my-0.5 truncate" id="summaryTransaksi">0</div>
+            <div class="text-base sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono tracking-tight my-0.5 truncate" id="summaryTransaksi">0</div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Total nota / struk berhasil</span>
         </div>
 
         <!-- Card 4: Top Produk (Purple) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-purple-500 rounded-[14px] bg-gradient-to-b from-purple-50/60 via-white to-white dark:from-purple-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">PRODUK TERLARIS</span>
-                <span class="w-7 h-7 rounded-lg bg-purple-100/80 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xs border border-purple-200 dark:border-purple-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-purple-500 rounded-[14px] bg-gradient-to-b from-purple-50/60 via-white to-white dark:from-purple-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">PRODUK TERLARIS</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-purple-100/80 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xs border border-purple-200 dark:border-purple-800 shrink-0">
                     <i class="bi bi-trophy"></i>
                 </span>
             </div>
-            <div class="my-0.5 flex items-baseline justify-between gap-1.5 min-w-0">
-                <span class="text-lg sm:text-xl font-extrabold text-purple-600 dark:text-purple-400 truncate" id="top1Name">-</span>
-                <span class="text-xs font-mono font-bold text-purple-500 shrink-0" id="top1Qty">0 terjual</span>
+            <div class="my-0.5 flex items-baseline justify-between gap-1 min-w-0">
+                <span class="text-sm sm:text-xl font-extrabold text-purple-600 dark:text-purple-400 truncate" id="top1Name">-</span>
+                <span class="text-[10px] sm:text-xs font-mono font-bold text-purple-500 shrink-0" id="top1Qty">0 terjual</span>
             </div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate block" id="top23Keterangan" title="Peringkat 2 & 3">Belum ada transaksi</span>
         </div>

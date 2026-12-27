@@ -24,44 +24,44 @@
     </div>
 
     <!-- Metric Summary Cards (Urutan Warna Identik Riwayat Transaksi: Sky, Amber, Emerald, Purple) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         <!-- Card 1: Sisa Piutang (Sky) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-sky-500 rounded-[14px] bg-gradient-to-b from-sky-50/60 via-white to-white dark:from-sky-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL SISA PIUTANG</span>
-                <span class="w-7 h-7 rounded-lg bg-sky-100/80 dark:bg-sky-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center text-xs border border-sky-200 dark:border-sky-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-sky-500 rounded-[14px] bg-gradient-to-b from-sky-50/60 via-white to-white dark:from-sky-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">TOTAL SISA PIUTANG</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-100/80 dark:bg-sky-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center text-xs border border-sky-200 dark:border-sky-800 shrink-0">
                     <i class="bi bi-cash-coin"></i>
                 </span>
             </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight my-0.5 truncate" id="summarySisaPiutang">
+            <div class="text-base sm:text-2xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight my-0.5 truncate" id="summarySisaPiutang">
                 <?= formatRupiah($summary['total_sisa_piutang'] ?? 0) ?>
             </div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Hutang berjalan yang belum lunas</span>
         </div>
 
         <!-- Card 2: Total Kasbon Dicatat (Amber) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-amber-500 rounded-[14px] bg-gradient-to-b from-amber-50/60 via-white to-white dark:from-amber-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL KASBON DICATAT</span>
-                <span class="w-7 h-7 rounded-lg bg-amber-100/80 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs border border-amber-200 dark:border-amber-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-amber-500 rounded-[14px] bg-gradient-to-b from-amber-50/60 via-white to-white dark:from-amber-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">TOTAL KASBON DICATAT</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-100/80 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs border border-amber-200 dark:border-amber-800 shrink-0">
                     <i class="bi bi-journal-text"></i>
                 </span>
             </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 font-mono tracking-tight my-0.5 truncate" id="summaryTotalKasbon">
+            <div class="text-base sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 font-mono tracking-tight my-0.5 truncate" id="summaryTotalKasbon">
                 <?= formatRupiah($summary['total_kasbon'] ?? 0) ?>
             </div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Akumulasi seluruh tagihan kasbon</span>
         </div>
 
         <!-- Card 3: Total Sudah Terbayar (Emerald) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-emerald-500 rounded-[14px] bg-gradient-to-b from-emerald-50/60 via-white to-white dark:from-emerald-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL SUDAH TERBAYAR</span>
-                <span class="w-7 h-7 rounded-lg bg-emerald-100/80 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs border border-emerald-200 dark:border-emerald-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-emerald-500 rounded-[14px] bg-gradient-to-b from-emerald-50/60 via-white to-white dark:from-emerald-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">TOTAL SUDAH TERBAYAR</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-100/80 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs border border-emerald-200 dark:border-emerald-800 shrink-0">
                     <i class="bi bi-check-circle-fill"></i>
                 </span>
             </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono tracking-tight my-0.5 truncate" id="summaryTotalTerbayar">
+            <div class="text-base sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono tracking-tight my-0.5 truncate" id="summaryTotalTerbayar">
                 <?= formatRupiah($summary['total_terbayar'] ?? 0) ?>
             </div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate" id="summaryCountLunas">
@@ -70,14 +70,14 @@
         </div>
 
         <!-- Card 4: Kasbon Belum Lunas (Purple) -->
-        <div class="card p-3.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-purple-500 rounded-[14px] bg-gradient-to-b from-purple-50/60 via-white to-white dark:from-purple-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">KASBON BELUM LUNAS</span>
-                <span class="w-7 h-7 rounded-lg bg-purple-100/80 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xs border border-purple-200 dark:border-purple-800">
+        <div class="card p-2.5 sm:p-4 shadow-xs border border-slate-200/80 dark:border-slate-700 border-t-4 border-t-purple-500 rounded-[14px] bg-gradient-to-b from-purple-50/60 via-white to-white dark:from-purple-950/20 dark:via-slate-800 dark:to-slate-800 flex flex-col justify-between relative overflow-hidden transition-all min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">KASBON BELUM LUNAS</span>
+                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-purple-100/80 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xs border border-purple-200 dark:border-purple-800 shrink-0">
                     <i class="bi bi-hourglass-split"></i>
                 </span>
             </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-purple-600 dark:text-purple-400 font-mono tracking-tight my-0.5 truncate" id="summaryBelumLunas">
+            <div class="text-base sm:text-2xl font-extrabold text-purple-600 dark:text-purple-400 font-mono tracking-tight my-0.5 truncate" id="summaryBelumLunas">
                 <?= (int) ($summary['count_belum_lunas'] ?? 0) ?> <span class="text-xs font-normal text-slate-500 dark:text-slate-400">pelanggan</span>
             </div>
             <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Menunggu setoran pembayaran</span>
