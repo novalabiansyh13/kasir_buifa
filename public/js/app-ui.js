@@ -34,7 +34,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
-    const mobileToggleBtn = document.getElementById('mobile-toggle-btn');
+    const mobileBottomMenuBtn = document.getElementById('mobile-bottom-menu-btn');
+    const mobileBottomNav = document.getElementById('mobile-bottom-nav');
+    const mobileBottomIndicator = document.getElementById('mobile-bottom-indicator');
     const desktopReopenBtn = document.getElementById('desktop-sidebar-reopen-btn');
     const sidebarCloseBtn = document.getElementById('sidebar-close-btn');
     const sidebarChevronIcon = document.getElementById('sidebar-chevron-icon');
@@ -83,31 +85,74 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    if (mobileToggleBtn && sidebar) {
-        mobileToggleBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            sidebar.classList.remove('-translate-x-full');
-            if (backdrop) {
-                backdrop.classList.remove('opacity-0', 'pointer-events-none');
-            }
+    const currentNavIdx = mobileBottomNav ? parseInt(mobileBottomNav.dataset.activeIdx || '2', 10) : 2;
+
+    function setBottomIndicator(idx, animate) {
+        if (!mobileBottomIndicator) return;
+        if (!animate) {
+            mobileBottomIndicator.style.transition = 'none';
+        } else {
+            mobileBottomIndicator.style.transition = '';
+        }
+        mobileBottomIndicator.style.transform = 'translateX(' + (idx * 100) + '%)';
+
+        document.querySelectorAll('.mobile-dock-item').forEach(function(item) {
+            const itemIdx = parseInt(item.dataset.navIdx || '-1', 10);
+            item.classList.toggle('is-active', itemIdx === idx);
         });
+    }
+
+    if (mobileBottomIndicator) {
+        sessionStorage.removeItem('pwa_prev_nav_idx');
+
+        document.querySelectorAll('a.mobile-dock-item').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                const targetIdx = parseInt(link.dataset.navIdx || String(currentNavIdx), 10);
+                if (targetIdx === currentNavIdx) return;
+
+                e.preventDefault();
+                setBottomIndicator(targetIdx, true);
+                const targetHref = link.getAttribute('href');
+                setTimeout(function() {
+                    window.location.href = targetHref;
+                }, 220);
+            });
+        });
+    }
+
+    function openMobileSidebar(e) {
+        if (e) e.stopPropagation();
+        if (!sidebar) return;
+        sidebar.classList.remove('-translate-x-full');
+        if (backdrop) {
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        }
+        setBottomIndicator(4, true);
+    }
+
+    function closeMobileSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.add('-translate-x-full');
+        if (backdrop) {
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+        }
+        setBottomIndicator(currentNavIdx, true);
+    }
+
+    if (mobileBottomMenuBtn && sidebar) {
+        mobileBottomMenuBtn.addEventListener('click', openMobileSidebar);
     }
 
     if (sidebarCloseBtn && sidebar) {
         sidebarCloseBtn.addEventListener('click', function(e) {
             e.stopPropagation();
-            sidebar.classList.add('-translate-x-full');
-            if (backdrop) {
-                backdrop.classList.add('opacity-0', 'pointer-events-none');
-            }
+            closeMobileSidebar();
         });
     }
 
     if (backdrop && sidebar) {
-        backdrop.addEventListener('click', function() {
-            sidebar.classList.add('-translate-x-full');
-            backdrop.classList.add('opacity-0', 'pointer-events-none');
-        });
+        backdrop.addEventListener('click', closeMobileSidebar);
     }
 
     window.addEventListener('resize', function() {

@@ -117,3 +117,8 @@ $routes->group('omzetboard', function ($routes) {
 });
 
 $routes->add('logout', 'Auth\LoginController::logout', $this->auth);
+
+// PWA manifest, service worker, and offline fallback
+$routes->get('manifest.webmanifest', 'Pwa::manifest');
+$routes->get('sw.js', 'Pwa::serviceWorker');
+$routes->get('offline', 'Pwa::offline');

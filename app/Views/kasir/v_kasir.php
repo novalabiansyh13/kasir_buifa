@@ -3,24 +3,26 @@
 
 <div class="space-y-4">
     <!-- Header Banner -->
-    <div class="card p-4 bg-gradient-to-r from-primary-700 via-primary to-primary-600 text-white flex flex-col sm:flex-row items-center justify-between gap-3 border border-primary-600 shadow-md rounded-[14px]">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center text-xl shrink-0">
+    <div class="card p-3 sm:p-4 bg-gradient-to-r from-primary-700 via-primary to-primary-600 text-white flex flex-row items-center justify-between gap-2.5 border border-primary-600 shadow-md rounded-[14px]">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 text-white flex items-center justify-center text-lg sm:text-xl shrink-0">
                 <i class="bi bi-receipt-cutoff"></i>
             </div>
-            <div>
-                <div class="font-bold text-xs text-white flex items-center gap-2">
-                    <span>Terminal POS &bull; Kasir Penjualan</span>
-                    <span class="badge bg-white/20 text-white text-[10px] py-0.5 px-2 rounded-full font-mono">Kasir: Online</span>
+            <div class="min-w-0">
+                <div class="font-bold text-xs text-white flex items-center gap-2 truncate">
+                    <span>Terminal POS</span>
+                    <span class="badge bg-white/20 text-white text-[10px] py-0.5 px-2 rounded-full font-mono">Online</span>
                 </div>
-                <span class="text-[11px] text-white/90">Sistem Input Transaksi Visual &amp; Katalog Belanja Kasir</span>
+                <span class="hidden sm:inline text-[11px] text-white/90">Sistem Input Transaksi Visual &amp; Katalog Belanja Kasir</span>
             </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
             <a href="<?= getURL('riwayat') ?>" class="btn btn-sm bg-white/20 hover:bg-white/30 text-white border border-white/30 rounded-xl flex items-center gap-1.5 transition-all text-xs font-bold no-underline focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden">
-                <i class="bi bi-clock-history"></i> Buka Riwayat Transaksi
+                <i class="bi bi-clock-history"></i>
+                <span class="hidden sm:inline">Buka Riwayat Transaksi</span>
+                <span class="sm:hidden">Riwayat</span>
             </a>
-            <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/20 text-white flex items-center gap-1.5">
+            <span class="hidden sm:flex text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/20 text-white items-center gap-1.5">
                 <i class="bi bi-person-check-fill text-cyan-200"></i> <?= esc(getSession('fullname')) ?>
             </span>
         </div>
@@ -96,7 +98,7 @@
             </div>
 
             <!-- Server-Side Pagination Bar -->
-            <div id="catalogPaginationBar" class="card p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/90 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div id="catalogPaginationBar" class="card p-3 mb-16 lg:mb-0 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700/90 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                 <!-- Info Paginasi & Pilihan Per-Page -->
                 <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
                     <div class="flex items-center gap-2">
@@ -117,9 +119,35 @@
             </div>
         </div>
 
-        <!-- Kolom Kanan: Keranjang Belanja & Pembayaran (Sticky Desktop) -->
-        <div class="lg:col-span-5 xl:col-span-4 pos-sticky-cart space-y-4" style="position: sticky; position: -webkit-sticky; top: 80px; align-self: flex-start; z-index: 30;">
-            <div class="card shadow-sm border border-slate-200/90 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-800 flex flex-col">
+        <!-- Backdrop & Floating Bar Keranjang Mobile (< 1024px) -->
+        <div id="mobileCartBackdrop" onclick="closeMobileCart()" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"></div>
+
+        <div id="mobileCartBar" class="lg:hidden fixed inset-x-3 bottom-[calc(86px+env(safe-area-inset-bottom))] md:bottom-4 z-30">
+            <button type="button" onclick="openMobileCart()" class="w-full bg-slate-900 dark:bg-sky-600 text-white rounded-2xl shadow-xl border border-slate-700/80 dark:border-sky-500/60 px-4 py-3 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/20 dark:bg-white/20 text-sky-400 dark:text-white flex items-center justify-center shrink-0 relative">
+                        <i class="bi bi-bag-check-fill text-base"></i>
+                    </div>
+                    <div class="text-left min-w-0">
+                        <div class="text-[11px] text-slate-300 dark:text-sky-100 font-medium leading-tight">
+                            <span id="mobileCartCount">0 Item</span> di keranjang
+                        </div>
+                        <div id="mobileCartTotal" class="text-sm font-extrabold font-mono text-white tabular-nums leading-tight">Rp 0</div>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500 dark:bg-slate-900/40 text-white text-xs font-bold shrink-0">
+                    <span>Bayar</span>
+                    <i class="bi bi-chevron-up text-xs"></i>
+                </span>
+            </button>
+        </div>
+
+        <!-- Kolom Kanan: Keranjang Belanja & Pembayaran (Slide-Up Sheet Mobile, Sticky Desktop) -->
+        <div id="posCartDrawer" class="fixed inset-x-0 bottom-0 z-50 translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] max-h-[88dvh] overflow-y-auto rounded-t-2xl shadow-2xl lg:static lg:col-span-5 xl:col-span-4 lg:translate-y-0 lg:max-h-none lg:overflow-visible lg:rounded-none lg:shadow-none lg:sticky lg:top-20 lg:self-start lg:z-30 pos-sticky-cart space-y-4">
+            <div class="card shadow-sm border border-slate-200/90 dark:border-slate-700 rounded-t-2xl lg:rounded-xl overflow-hidden bg-white dark:bg-slate-800 flex flex-col pb-[env(safe-area-inset-bottom)] lg:pb-0">
+                <div class="lg:hidden flex items-center justify-center pt-2.5 pb-1 bg-slate-100/90 dark:bg-slate-800/90">
+                    <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                </div>
                 <!-- Header Keranjang -->
                 <div class="bg-slate-100/90 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-3.5 py-2.5 font-bold text-xs sm:text-sm">
                     <div class="flex items-center gap-2 text-slate-900 dark:text-white">
@@ -127,9 +155,14 @@
                         <span>Keranjang Belanja</span>
                         <span id="cartCountBadge" class="badge badge-soft-primary badge-xs tabular-nums font-mono font-bold">0 Item</span>
                     </div>
-                    <button type="button" onclick="kosongkanKeranjang()" class="text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-semibold flex items-center gap-1 cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-rose-500 rounded px-1" title="Kosongkan keranjang">
-                        <i class="bi bi-trash"></i> Kosongkan
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="kosongkanKeranjang()" class="text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-semibold flex items-center gap-1 cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-rose-500 rounded px-1" title="Kosongkan keranjang">
+                            <i class="bi bi-trash"></i> Kosongkan
+                        </button>
+                        <button type="button" onclick="closeMobileCart()" class="lg:hidden w-7 h-7 rounded-lg inline-flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700" aria-label="Tutup keranjang">
+                            <i class="bi bi-x-lg text-xs"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="p-3.5 space-y-3.5">
@@ -688,6 +721,8 @@ function renderCart() {
         $('#btnSimpan').addClass('opacity-50 cursor-not-allowed').prop('disabled', true);
         $('#cartCountBadge').text('0 Item');
         $('#cartTotal').text('Rp 0');
+        $('#mobileCartCount').text('0 Item');
+        $('#mobileCartTotal').text('Rp 0');
         currentTotalBelanja = 0;
         hitungKembalian();
 
@@ -746,10 +781,22 @@ function renderCart() {
 
     currentTotalBelanja = total;
     $('#cartTotal').text(formatRupiahJS(total));
+    $('#mobileCartTotal').text(formatRupiahJS(total));
     $('#infoKasbonTotal').text(formatRupiahJS(total));
     $('#hiddenItems').val(JSON.stringify(cart));
     $('#cartCountBadge').text(totalQty + ' Item');
+    $('#mobileCartCount').text(totalQty + ' Item');
     hitungKembalian();
+}
+
+function openMobileCart() {
+    $('#posCartDrawer').removeClass('translate-y-full').addClass('translate-y-0');
+    $('#mobileCartBackdrop').removeClass('opacity-0 pointer-events-none');
+}
+
+function closeMobileCart() {
+    $('#posCartDrawer').addClass('translate-y-full').removeClass('translate-y-0');
+    $('#mobileCartBackdrop').addClass('opacity-0 pointer-events-none');
 }
 
 // Switch Metode Pembayaran (Tunai vs Kasbon)
@@ -906,6 +953,7 @@ function prosesSimpanTransaksi() {
                 $('#inputKasbonTelepon').val('');
                 $('#inputKasbonCatatan').val('');
                 renderCart();
+                closeMobileCart();
 
                 if (isKasbon) {
                     Swal.fire({

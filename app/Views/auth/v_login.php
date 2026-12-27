@@ -2,7 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0284c7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kasir Bu Ifa">
+    <link rel="manifest" href="<?= base_url('manifest.webmanifest') ?>">
+    <link rel="apple-touch-icon" href="<?= base_url('public/images/pwa/apple-touch-icon.png') ?>">
     <title><?= esc($title ?? 'Login - Kasir Bu Ifa') ?></title>
     <script>
         (function() {
@@ -35,7 +41,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-[#0a0f1d] min-h-screen flex items-center justify-center p-4 font-sans text-slate-800 dark:text-slate-100 transition-colors duration-200 selection:bg-sky-500 selection:text-white relative">
+<body class="bg-slate-100 dark:bg-[#0a0f1d] min-h-[100dvh] flex items-center justify-center p-4 font-sans text-slate-800 dark:text-slate-100 transition-colors duration-200 selection:bg-sky-500 selection:text-white relative">
     <div class="fixed top-4 right-4 z-50">
         <button id="theme-toggle" type="button" class="btn btn-soft-secondary p-2.5 rounded-xl text-base leading-none cursor-pointer shadow-sm" title="Ganti Mode (Dark / Light)">
             <i id="theme-icon-sun" class="bi bi-sun-fill text-amber-400"></i>
@@ -178,6 +184,12 @@
                     }
                 });
             });
+
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                    navigator.serviceWorker.register('<?= base_url('sw.js') ?>', { scope: '<?= base_url() ?>' }).catch(function() {});
+                });
+            }
         });
     </script>
 </body>

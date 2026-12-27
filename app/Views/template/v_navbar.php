@@ -18,9 +18,6 @@
 ?>
 <header class="sticky top-2 z-40 mx-2 sm:mx-4 my-2 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700 rounded-[14px] shadow-sm py-2 px-3 md:px-4 flex items-center justify-between transition-colors duration-200">
     <div class="flex items-center gap-3">
-        <button id="mobile-toggle-btn" type="button" class="md:hidden p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 text-lg leading-none focus:outline-none transition-colors cursor-pointer" title="Buka Menu">
-            <i class="bi bi-list text-xl"></i>
-        </button>
         <div class="flex flex-col justify-center">
             <h1 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight mb-0.5">
                 <?= esc($section ?? (!empty($bcItems) ? end($bcItems) : 'Dashboard')) ?>
@@ -42,7 +39,7 @@
         </div>
     </div>
     
-    <div class="flex items-center gap-2.5">
+    <div class="flex items-center gap-2">
         <button id="theme-toggle" type="button" class="btn btn-soft-secondary p-2 rounded-xl text-base leading-none cursor-pointer" title="Ganti Mode (Dark / Light)">
             <i id="theme-icon-sun" class="bi bi-sun-fill text-amber-400"></i>
             <i id="theme-icon-moon" class="bi bi-moon-stars-fill text-slate-600"></i>

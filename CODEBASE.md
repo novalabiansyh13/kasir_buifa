@@ -105,6 +105,7 @@ kasir-bu-ifa/
 │   │   ├── Dashboard/
 │   │   │   └── OmzetTahun.php                         # Annual omzet dashboard and AJAX data source
 │   │   ├── Home.php                                   # Default fallback controller
+│   │   ├── Pwa.php                                    # PWA manifest.webmanifest, sw.js, and offline fallback
 │   │   ├── Kasbon/
 │   │   │   └── Kasbon.php                             # Customer debt ledger, settlements, installments, manual kasbon
 │   │   ├── Kasir/
@@ -174,6 +175,8 @@ kasir-bu-ifa/
 │       │   ├── menu/                                  # Navigation menu views, modal forms, nestable order
 │       │   ├── user/                                  # User accounts and role selector views
 │       │   └── usergroup/                             # Roles and permission checkbox matrices
+│       ├── pwa/
+│       │   └── offline.php                            # Offline fallback view for PWA service worker
 │       ├── riwayat/
 │       │   └── v_riwayat.php                          # Transaction log view and transaction detail modal
 │       └── template/
@@ -190,6 +193,7 @@ kasir-bu-ifa/
 │   │   └── template.css                               # Custom application layout styles
 │   ├── images/                                        # Static image assets, default avatars, and category WebP defaults
 │   │   └── categories/                                # Default category WebP icons (10 categories)
+│   │   └── pwa/                                       # PWA PNG app icons (192, 512, maskable, apple-touch-icon)
 │   ├── uploads/
 │   │   ├── profile/                                   # Uploaded user avatar images
 │   │   └── produk/                                    # Uploaded product WebP images (max 400x400)
@@ -333,6 +337,11 @@ All route definitions reside in `app/Config/Routes.php`.
 ### Dashboard Omzet routes (filter: `checkAccess`)
 - `GET /omzetboard` : Annual turnover dashboard with chart and rankings (`Dashboard\OmzetTahun::index`).
 - `POST /omzetboard/getdata` : Aggregated KPI and chart series data for target year (`Dashboard\OmzetTahun::getData`).
+
+### PWA routes (public, no auth filter)
+- `GET /manifest.webmanifest` : Dynamic Web App Manifest JSON (`Pwa::manifest`).
+- `GET /sw.js` : App-shell Service Worker script (`Pwa::serviceWorker`).
+- `GET /offline` : Offline fallback HTML page (`Pwa::offline`).
 
 ## 7. Core helpers and utilities
 

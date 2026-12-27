@@ -1,14 +1,58 @@
             </main>
-            <footer class="mt-4 py-4 px-6 border-t border-slate-200 dark:border-slate-800 bg-transparent text-center text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
+            <footer class="mt-4 mb-20 md:mb-0 py-4 px-6 border-t border-slate-200 dark:border-slate-800 bg-transparent text-center text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
                 <span>&copy; 2026 Smart Cashier. All Right Reserved.</span>
                 <span class="text-[11px] text-slate-400 dark:text-slate-500">SuperNova &bull; <span class="text-sky-600 dark:text-cyan-400 font-mono font-bold">v1.0.0</span></span>
             </footer>
         </div>
     </div>
 
+    <?php
+        $pwaUri = service('uri');
+        $pwaSegment = strtolower($pwaUri->getSegment(1) ?? 'kasir');
+        $navIndexMap = [
+            'omzetboard' => 0,
+            'riwayat' => 1,
+            'kasir' => 2,
+            'kasbon' => 3,
+        ];
+        $activeNavIdx = $navIndexMap[$pwaSegment] ?? 4;
+    ?>
+    <nav id="mobile-bottom-nav" data-active-idx="<?= $activeNavIdx ?>" aria-label="Navigasi Mobile" class="mobile-dock md:hidden">
+        <div class="mobile-dock-grid">
+            <div id="mobile-bottom-indicator" aria-hidden="true" class="mobile-dock-indicator" style="transform: translateX(<?= $activeNavIdx * 100 ?>%);">
+                <div class="mobile-dock-indicator-pill"></div>
+            </div>
+
+            <a href="<?= base_url('omzetboard') ?>" data-nav-idx="0" class="mobile-dock-item <?= $activeNavIdx === 0 ? 'is-active' : '' ?>">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Ringkasan</span>
+            </a>
+
+            <a href="<?= base_url('riwayat') ?>" data-nav-idx="1" class="mobile-dock-item <?= $activeNavIdx === 1 ? 'is-active' : '' ?>">
+                <i class="bi bi-clock-history"></i>
+                <span>Riwayat</span>
+            </a>
+
+            <a href="<?= base_url('kasir') ?>" data-nav-idx="2" class="mobile-dock-item <?= $activeNavIdx === 2 ? 'is-active' : '' ?>">
+                <i class="bi bi-receipt-cutoff"></i>
+                <span>Kasir</span>
+            </a>
+
+            <a href="<?= base_url('kasbon') ?>" data-nav-idx="3" class="mobile-dock-item <?= $activeNavIdx === 3 ? 'is-active' : '' ?>">
+                <i class="bi bi-journal-bookmark-fill"></i>
+                <span>Kasbon</span>
+            </a>
+
+            <button type="button" id="mobile-bottom-menu-btn" data-nav-idx="4" class="mobile-dock-item <?= $activeNavIdx === 4 ? 'is-active' : '' ?>">
+                <i class="bi bi-grid-fill"></i>
+                <span>Menu</span>
+            </button>
+        </div>
+    </nav>
+
     <!-- Modal Confirm Logout -->
-    <div id="modal-logout" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-sm shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200 text-center p-6 space-y-4">
+    <div id="modal-logout" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-sm shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200 text-center p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-4">
             <div class="w-14 h-14 bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 text-rose-500 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto text-2xl">
                 <i class="bi bi-box-arrow-right"></i>
             </div>
@@ -24,8 +68,8 @@
     </div>
 
     <!-- Modal Edit Profile -->
-    <div id="modal-edit-profile" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200">
+    <div id="modal-edit-profile" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200 max-h-[90dvh] overflow-y-auto">
             <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
                 <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 mb-0">
                     <i class="bi bi-person-gear text-sky-600 dark:text-cyan-400 text-base"></i> Edit Profile & Password
@@ -67,8 +111,8 @@
     </div>
 
      <!-- Global AJAX Modal -->
-    <div id="globalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs transition-opacity duration-200">
-        <div id="globalModalContainer" class="relative w-full max-w-lg bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 overflow-hidden transform transition-all my-8">
+    <div id="globalModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs transition-opacity duration-200">
+        <div id="globalModalContainer" class="relative w-full max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 overflow-hidden transform transition-all my-0 sm:my-8">
             <!-- Modal Header -->
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/50">
                 <h3 id="globalModalTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -380,6 +424,12 @@
             closeModal();
         }
     });
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('<?= base_url('sw.js') ?>', { scope: '<?= base_url() ?>' }).catch(function() {});
+        });
+    }
     </script>
 </body>
 </html>
